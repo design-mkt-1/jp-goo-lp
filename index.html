@@ -7,13 +7,11 @@
   <meta name="description" content="Spin the Jackpot wheel and claim a 200% welcome bonus plus 100 free spins. UK exclusive, every spin wins.">
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#01081e">
-  <!-- The production API host is IT's. If it is not under jack-pot.tech or
-       jack-pot.com, add it to connect-src here (README, "Deploy"). -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.google.com https://www.gstatic.com https://www.googletagmanager.com https://mc.yandex.ru; connect-src 'self' https://*.jack-pot.tech https://*.jack-pot.com https://api.ipify.org https://www.google.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://mc.yandex.ru https://mc.yandex.com; frame-src https://www.google.com https://www.googletagmanager.com https://mc.yandex.ru; img-src 'self' data: https:; style-src 'self'; font-src 'self'; base-uri 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self'; font-src 'self'; base-uri 'self'">
   <link rel="icon" href="assets/img/ui/favicon.ico">
   <link rel="preload" href="assets/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/img/wheel/static.webp" as="image">
-  <link rel="stylesheet" href="css/main.css?v=20261112.3">
+  <link rel="stylesheet" href="css/main.css?v=20261127.1">
 </head>
 <body>
 
@@ -26,7 +24,7 @@
         <img class="flag" src="assets/img/ui/flag-uk.svg" alt="" width="22" height="11">EN<img class="chev" src="assets/img/ui/chevron.svg" alt="" width="8" height="4">
       </span>
     </span>
-    <a class="hbtn hbtn--login" data-link="login" href="https://jack-pot.com"><span class="hbtn__box">Log in</span></a>
+    <a class="hbtn hbtn--login" href="https://jack-pot-uk.top/en"><span class="hbtn__box">Log in</span></a>
   </div>
 </header>
 
@@ -123,80 +121,13 @@
       <span class="plus" aria-label="plus"></span>
       <div class="reward__col"><span class="reward__value">100 FS</span><span class="reward__label">Free spins</span></div>
     </div>
-    <button class="btn" type="button" id="claim">CLAIM BONUS</button>
+    <a class="btn" id="claim" href="https://jack-pot-uk.top/en?modal=signUp&amp;btag=3217_14252_996c8bda-a492-4e60-8c89-69ad9319434d">CLAIM BONUS</a>
     <p class="win__note">Register in 30 seconds and start playing slots</p>
   </div>
 </dialog>
 
-<!-- Register: Figma 128:3408 / 128:3684 (default) and 128:3463 / 128:3739 (error).
-     The Phone tab is not built: the platform only has registration/email. -->
-<dialog id="reg" aria-labelledby="reg-title">
-  <div class="panel reg" tabindex="-1" autofocus>
-    <span class="panel__glow" aria-hidden="true"></span>
-    <button class="close" type="button" data-close aria-label="Close"><img src="assets/img/ui/close.svg" alt="" width="32" height="32"></button>
-    <div class="reg__head">
-      <p class="reg__eyebrow">YOUR WHEEL REWARD</p>
-      <div class="reward">
-        <div class="reward__col"><span class="reward__value">200%</span><span class="reward__label">Welcome bonus</span></div>
-        <span class="plus" aria-label="plus"></span>
-        <div class="reward__col"><span class="reward__value">100 FS</span><span class="reward__label">Free spins</span></div>
-      </div>
-    </div>
-    <div class="divider"></div>
-    <h2 class="reg__title" id="reg-title">Create your account</h2>
-
-    <form class="form" id="form" novalidate>
-      <div class="field" data-field="email">
-        <label class="field__label" for="email">Email address</label>
-        <div class="input">
-          <img class="ico" src="assets/img/ui/icon-mail.svg" alt="" width="20" height="20"><img class="ico ico--err" src="assets/img/ui/icon-mail-error.svg" alt="" width="20" height="20">
-          <input id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" aria-describedby="email-err" required>
-        </div>
-        <p class="err" id="email-err" hidden><img src="assets/img/ui/icon-alert.svg" alt="" width="20" height="20"><span></span></p>
-      </div>
-
-      <div class="field" data-field="password">
-        <label class="field__label" for="password">Password</label>
-        <div class="input">
-          <img class="ico" src="assets/img/ui/icon-lock.svg" alt="" width="20" height="20"><img class="ico ico--err" src="assets/img/ui/icon-lock-error.svg" alt="" width="20" height="20">
-          <input id="password" name="password" type="password" autocomplete="new-password" placeholder="Min. 8 characters" aria-describedby="password-err" minlength="8" required>
-          <button class="eye" type="button" id="eye" aria-label="Show password" aria-pressed="false"><img src="assets/img/ui/icon-eye.svg" alt="" width="20" height="20"></button>
-        </div>
-        <p class="err" id="password-err" hidden><img src="assets/img/ui/icon-alert.svg" alt="" width="20" height="20"><span></span></p>
-      </div>
-
-      <div class="field" data-field="terms">
-        <label class="consent">
-          <input type="checkbox" id="terms" checked aria-describedby="terms-err">
-          <span class="consent__box" aria-hidden="true"></span>
-          <span>I am 18+ and accept the <a data-link="terms" target="_blank" rel="noopener">Terms &amp; Conditions</a> and <a data-link="privacy" target="_blank" rel="noopener">Privacy Policy</a></span>
-        </label>
-        <p class="err" id="terms-err" hidden><img src="assets/img/ui/icon-alert.svg" alt="" width="20" height="20"><span></span></p>
-      </div>
-
-      <button class="btn" type="submit">CLAIM BONUS</button>
-      <p class="form__error" id="form-err" role="alert" hidden></p>
-    </form>
-
-    <div class="reg__foot">
-      <p class="reg__login">Already have an account? <a data-link="login" href="https://jack-pot.com">Log in</a></p>
-      <p class="trust"><img src="assets/img/ui/icon-lock-small.svg" alt="" width="20" height="20">Your data is protected with 256-bit SSL encryption</p>
-      <p class="recaptcha-note">This site is protected by reCAPTCHA and the Google <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Privacy Policy</a> and <a href="https://policies.google.com/terms" target="_blank" rel="noopener">Terms of Service</a> apply.</p>
-    </div>
-  </div>
-</dialog>
-
-<!-- Shown when IT's landing response says active: false. -->
-<dialog id="off" aria-labelledby="off-title">
-  <div class="panel off" tabindex="-1" autofocus>
-    <img src="assets/img/ui/logo.svg" alt="Jackpot" width="105" height="52">
-    <h2 id="off-title">Page disabled</h2>
-    <p>The page you are looking for appears to be disabled. Do you have any questions?</p>
-    <a href="mailto:support@jack-pot.com">support@jack-pot.com</a>
-  </div>
-</dialog>
-
-<script src="js/platform.js?v=20261112.3"></script>
-<script src="js/app.js?v=20261112.3"></script>
+<!-- UK: no registration form here. CLAIM BONUS (and the main button after the
+     spin) opens sign-up on jack-pot-uk.top with the affiliate btag. -->
+<script src="js/app.js?v=20261127.1"></script>
 </body>
 </html>

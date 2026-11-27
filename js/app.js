@@ -1,4 +1,4 @@
-/* Wheel, countdown, dialogs and the registration form. */
+/* Wheel, countdown and the win dialog. UK: no form, the claim link signs up on the casino. */
 (function () {
   'use strict';
 
@@ -22,7 +22,7 @@
 
   /* ── dialogs ── */
   var win = $('win');
-  var reg = $('reg');
+  var claim = $('claim');
   function open(d) {
     document.querySelectorAll('dialog[open]').forEach(function (o) { if (o !== d) o.close(); });
     if (!d.open) d.showModal();
@@ -31,9 +31,7 @@
     b.addEventListener('click', function () { b.closest('dialog').close(); });
   });
   /* A click on the dimmed backdrop closes, like the X. */
-  [win, reg].forEach(function (d) {
-    d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
-  });
+  win.addEventListener('click', function (e) { if (e.target === win) win.close(); });
 
   /* ── wheel: one spin, always segment 1 (200% + 100 FS), which sits at 0deg ── */
   var wheel = $('wheel');
@@ -49,7 +47,7 @@
   }
 
   spin.addEventListener('click', function () {
-    if (spun) { open(reg); return; }
+    if (spun) { location.href = claim.href; return; }
     spun = true;
     spin.disabled = true;
     spin.setAttribute('aria-busy', 'true');
@@ -69,97 +67,4 @@
     setTimeout(finish, 5600);   // in case transitionend never fires
   });
 
-  $('claim').addEventListener('click', function () { open(reg); });
-
-  /* ── form ── */
-  var form = $('form');
-  var email = $('email');
-  var password = $('password');
-  var terms = $('terms');
-  var formErr = $('form-err');
-  var submit = form.querySelector('[type="submit"]');
-
-  var MSG = {
-    required: 'This field is required',
-    email: 'Please enter a valid email address',
-    password: 'Password must be at least 8 characters',
-    terms: 'Please confirm your agreement to the terms',
-    exists: 'This email is already registered',
-    recaptcha: 'Unfortunately, we could not verify your identity. Please try registering using a different browser or device.',
-    generic: 'Something went wrong. Please try again.',
-    demo: 'Preview build: registration is not connected yet.'
-  };
-  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;   // IT's own rule (form-validations.js)
-
-  function setError(name, text) {
-    var field = form.querySelector('[data-field="' + name + '"]');
-    var box = $(name + '-err');
-    var input = $(name);
-    field.classList.toggle('is-error', !!text);
-    box.hidden = !text;
-    box.querySelector('span').textContent = text || '';
-    if (text) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid');
-    syncState();
-  }
-  function syncState() {
-    form.classList.toggle('has-errors', !!form.querySelector('.field.is-error'));
-  }
-  function showFormError(text) {
-    formErr.textContent = text || '';
-    formErr.hidden = !text;
-  }
-
-  function validate() {
-    var ok = true;
-    var e = email.value.trim();
-    if (!e) { setError('email', MSG.required); ok = false; }
-    else if (!EMAIL_RE.test(e)) { setError('email', MSG.email); ok = false; }
-    else setError('email', '');
-
-    var p = password.value;
-    if (!p) { setError('password', MSG.required); ok = false; }
-    else if (p.length < 8) { setError('password', MSG.password); ok = false; }
-    else setError('password', '');
-
-    if (!terms.checked) { setError('terms', MSG.terms); ok = false; }
-    else setError('terms', '');
-    return ok;
-  }
-
-  email.addEventListener('input', function () { setError('email', ''); showFormError(''); });
-  password.addEventListener('input', function () { setError('password', ''); showFormError(''); });
-  terms.addEventListener('change', function () { setError('terms', ''); });
-
-  var eye = $('eye');
-  eye.addEventListener('click', function () {
-    var show = password.type === 'password';
-    password.type = show ? 'text' : 'password';
-    eye.setAttribute('aria-pressed', String(show));
-    eye.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
-  });
-
-  function setBusy(on) {
-    if (on) submit.setAttribute('aria-busy', 'true'); else submit.removeAttribute('aria-busy');
-  }
-
-  form.addEventListener('submit', function (ev) {
-    ev.preventDefault();
-    showFormError('');
-    if (!validate()) {
-      var first = form.querySelector('.field.is-error input');
-      if (first) first.focus();
-      return;
-    }
-    setBusy(true);
-    window.JPPlatform.register({ email: email.value.trim(), password: password.value })
-      .then(function (state) {
-        setBusy(false);
-        if (state === 'demo') showFormError(MSG.demo);
-      })
-      .catch(function (err) {
-        setBusy(false);
-        if (err && err.key === 'exists') { setError('email', MSG.exists); email.focus(); return; }
-        showFormError(err && err.key === 'recaptcha' ? MSG.recaptcha : MSG.generic);
-      });
-  });
 }());

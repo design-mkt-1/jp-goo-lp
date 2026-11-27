@@ -1,37 +1,26 @@
-"""One check for the whole page, no real request leaves the machine.
+"""One check for the whole UK page, no real request leaves the machine.
 
   python tools/check.py            (serves the repo itself on a free port)
 
 1. Smoke: 390, 320 and 1440 wide, no console error, no horizontal scroll,
-   the offer and the wheel are inside the first screen.
-2. Platform: IT's API, ipify and reCAPTCHA are stubbed. Spin, claim, submit,
-   then assert the registration body has IT's shape and that the SSO form is
-   POSTed to <host>/api/welcome with tmpToken + redirect.
-3. Errors: an "Email already registered" answer is shown under the email field.
+   the offer and the wheel are inside the first screen, controls 44px.
+2. Links: after the spin, CLAIM BONUS and the main button open sign-up on
+   jack-pot-uk.top with the btag; Log in opens the casino.
 
 Needs: pip install playwright && python -m playwright install chromium
 """
 import functools
 import http.server
-import json
 import socketserver
 import sys
 import threading
 from pathlib import Path
-from urllib.parse import parse_qs
 
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
-API = 'https://api2-land-dev.jack-pot.tech'
-CASINO = 'https://casino.example'
-LANDING = {'data': {
-    'active': True, 'recaptcha_key': 'test-key', 'country': 'GB', 'currency': 'GBP',
-    'promocode': 'WHEEL200', 'rules': CASINO + '/rules', 'policy': CASINO + '/policy',
-    'login': CASINO + '/login', 'redirect_link': 'casino'}}
-GRECAPTCHA = ('window.grecaptcha={ready:function(f){f()},'
-              'execute:function(){return Promise.resolve("tok-123")}};')
-
+CASINO = 'https://jack-pot-uk.top/en'
+SIGNUP = CASINO + '?modal=signUp&btag=3217_14252_996c8bda-a492-4e60-8c89-69ad9319434d'
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *args):
@@ -44,13 +33,6 @@ def serve():
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     return httpd, 'http://127.0.0.1:%d/' % httpd.server_address[1]
 
-
-def stub(page, register):
-    page.route(API + '/api/jp/landing/8', lambda r: r.fulfill(json=LANDING))
-    page.route(API + '/api/jp/registration/email', register)
-    page.route('https://api.ipify.org/**', lambda r: r.fulfill(json={'ip': '203.0.113.9'}))
-    page.route('https://www.google.com/recaptcha/**',
-               lambda r: r.fulfill(body=GRECAPTCHA, content_type='text/javascript'))
 
 
 def main():
@@ -65,7 +47,6 @@ def main():
             errors = []
             page.on('console', lambda m: m.type == 'error' and errors.append(m.text))
             page.on('pageerror', lambda e: errors.append(str(e)))
-            stub(page, lambda r: r.abort())
             page.goto(url)
             page.wait_for_load_state('networkidle')
             scroll = page.evaluate('document.documentElement.scrollWidth - innerWidth')
@@ -82,60 +63,18 @@ def main():
             if small: fails.append('%d: controls under 44px %s' % (w, small))
             page.close()
 
-        # 2. platform, happy path
+        # 2. win dialog: CLAIM BONUS and Log in go to the UK casino
         page = browser.new_page(viewport={'width': 390, 'height': 844})
-        seen = {}
-
-        def register(route):
-            seen['body'] = json.loads(route.request.post_data)
-            route.fulfill(json={'data': {'accessToken': 'acc-1'}})
-
-        def welcome(route):
-            seen['sso'] = (route.request.url, parse_qs(route.request.post_data))
-            route.fulfill(body='ok')
-
-        stub(page, register)
-        page.route(CASINO + '/api/welcome', welcome)
-        page.goto(url + '?utm_source=test&email=evil@x.io')
-        page.wait_for_load_state('networkidle')
-        page.click('#spin')
-        page.wait_for_selector('#win[open]', timeout=8000)
-        page.click('#claim')
-        page.fill('#email', 'player@example.co.uk')
-        page.fill('#password', 'hunter22')
-        page.click('#form [type=submit]')
-        page.wait_for_timeout(1500)
-
-        body = seen.get('body') or {}
-        want = {'email': 'player@example.co.uk', 'password': 'hunter22', 'landing_id': 8,
-                'language': 'en', 'currency': 'GBP', 'country': 'GB', 'promocode': 'WHEEL200',
-                'receivePromos': True, 'clientIp': '203.0.113.9',
-                'g-recaptcha-response': 'tok-123', 'utm_source': 'test'}
-        for k, v in want.items():
-            if body.get(k) != v: fails.append('body.%s = %r, want %r' % (k, body.get(k), v))
-        sso_url, form = seen.get('sso', ('', {}))
-        if sso_url != CASINO + '/api/welcome': fails.append('SSO went to %r' % sso_url)
-        if form.get('tmpToken') != ['acc-1']: fails.append('tmpToken %r' % form.get('tmpToken'))
-        if form.get('redirect') != [CASINO + '/en/casino?utm_source=test&email=evil@x.io']:
-            fails.append('redirect %r' % form.get('redirect'))
-        page.close()
-
-        # 3. email taken + links from the landing response
-        page = browser.new_page(viewport={'width': 1440, 'height': 900})
-        stub(page, lambda r: r.fulfill(status=422, json={'errors': ['Email already registered. Please use a different email or login.']}))
         page.goto(url)
         page.wait_for_load_state('networkidle')
-        if page.get_attribute('[data-link="terms"]', 'href') != CASINO + '/rules':
-            fails.append('terms link not taken from the landing response')
         page.click('#spin')
         page.wait_for_selector('#win[open]', timeout=8000)
-        page.click('#claim')
-        page.fill('#email', 'taken@example.com')
-        page.fill('#password', 'hunter22')
-        page.click('#form [type=submit]')
-        page.wait_for_timeout(1500)
-        msg = page.text_content('#email-err span')
-        if msg != 'This email is already registered': fails.append('email-taken message %r' % msg)
+        if page.get_attribute('#claim', 'href') != SIGNUP: fails.append('claim href %r' % page.get_attribute('#claim', 'href'))
+        if page.get_attribute('.hbtn--login', 'href') != CASINO: fails.append('login href')
+        page.route(CASINO + '/**', lambda r: r.fulfill(body='casino'))
+        page.click('#win [data-close]')
+        page.click('#spin')   # after the spin the main button goes to sign-up too
+        page.wait_for_url(SIGNUP, timeout=5000)
         page.close()
         browser.close()
     httpd.shutdown()
