@@ -5,7 +5,7 @@
 1. Smoke: 390, 320 and 1440 wide, no console error, no horizontal scroll,
    the offer and the wheel are inside the first screen, controls 44px.
 2. Links: after the spin, CLAIM BONUS and the main button open sign-up on
-   jack-pot-uk.top with the btag; Log in opens the casino.
+   jack-pot-uk.top with the btag.
 
 Needs: pip install playwright && python -m playwright install chromium
 """
@@ -63,14 +63,13 @@ def main():
             if small: fails.append('%d: controls under 44px %s' % (w, small))
             page.close()
 
-        # 2. win dialog: CLAIM BONUS and Log in go to the UK casino
+        # 2. win dialog: CLAIM BONUS goes to sign-up on the UK casino
         page = browser.new_page(viewport={'width': 390, 'height': 844})
         page.goto(url)
         page.wait_for_load_state('networkidle')
         page.click('#spin')
         page.wait_for_selector('#win[open]', timeout=8000)
         if page.get_attribute('#claim', 'href') != SIGNUP: fails.append('claim href %r' % page.get_attribute('#claim', 'href'))
-        if page.get_attribute('.hbtn--login', 'href') != CASINO: fails.append('login href')
         page.route(CASINO + '/**', lambda r: r.fulfill(body='casino'))
         page.click('#win [data-close]')
         page.click('#spin')   # after the spin the main button goes to sign-up too

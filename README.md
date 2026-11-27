@@ -35,7 +35,7 @@ python tools/check.py           # smoke at 390/320/1440 + the sign-up links
   inside segment 1 (200% + 100 FS) every time. Reduced motion: no spin, the win
   dialog opens after 300 ms.
 - **After the spin** the main button reads "CLAIM BONUS" and, like the button
-  in the win dialog, opens the sign-up link. Log in opens `https://jack-pot-uk.top/en`.
+  in the win dialog, opens the sign-up link. The header has only the logo (no language pill, no Log in).
 - **Countdown.** Decorative: starts at 23:59:59 on every load.
 - **Cache.** Every change to `css/main.css` or `js/app.js` bumps the `?v=` on
   both references in `index.html` (one shared value, e.g. `?v=20261127.1`).
