@@ -623,11 +623,27 @@ dialog::backdrop { background: rgba(1, 6, 20, 0.86); }
   .reg .reward { gap: 20px; }
 }
 
+/* UK phones (owner, 2026-11-27): bigger wheel, smaller button, Zeus visible
+   between them. The art is lifted 60px so Zeus holds the wheel and his torso
+   clears the button; the fade moves up with it. The wheel also shrinks with
+   the height so the button stays in the first screen. */
+@media (max-width: 899.98px) {
+  :root { --wheel: min(375px, calc(100vw - 16px), calc(100svh - 350px)); }
+  .hero { padding-top: 68px; min-height: 0; }
+  .hero__bg { bottom: 16px; }
+  .hero::after { bottom: 16px; }
+  .cta-wrap { width: 252px; margin-top: 72px; padding: 6px; }
+  .cta-wrap::before { border-radius: 31px; }
+  .cta { height: 50px; border-radius: 25px; font-size: 15px; }
+  .timer { margin-top: 16px; }
+}
+
 /* Short phones (under 600px tall): tighter vertical spacing, wheel keeps its Figma size. */
 @media (max-height: 600px) and (max-width: 899.98px) {
+  :root { --wheel: min(343px, calc(100vw - 32px)); }
   .hero { padding-top: 65px; }
   .headline { gap: 5px; }
   .chip { padding-top: 5px; padding-bottom: 5px; row-gap: 2px; }
   .wheel { margin-top: -7px; }
-  .cta-wrap { margin-top: -9px; }
+  .cta-wrap { margin-top: 30px; }
 }
