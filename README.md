@@ -1,6 +1,6 @@
 # jp-goo-lp
 
-Jackpot landing, Australia: "Spin & win your pokies bonus, 200% + 100 FS".
+Jackpot landing, United Kingdom: "Spin & win your slots bonus, 200% + 100 FS" (branch goo-uk, published at /uk/).
 One spin, the wheel always stops on 200% + 100 FS, then the visitor registers
 with IT's fast email registration and is signed in on the casino.
 

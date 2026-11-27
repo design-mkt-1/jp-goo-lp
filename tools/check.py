@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parent.parent
 API = 'https://api2-land-dev.jack-pot.tech'
 CASINO = 'https://casino.example'
 LANDING = {'data': {
-    'active': True, 'recaptcha_key': 'test-key', 'country': 'AU', 'currency': 'AUD',
+    'active': True, 'recaptcha_key': 'test-key', 'country': 'GB', 'currency': 'GBP',
     'promocode': 'WHEEL200', 'rules': CASINO + '/rules', 'policy': CASINO + '/policy',
     'login': CASINO + '/login', 'redirect_link': 'casino'}}
 GRECAPTCHA = ('window.grecaptcha={ready:function(f){f()},'
@@ -101,14 +101,14 @@ def main():
         page.click('#spin')
         page.wait_for_selector('#win[open]', timeout=8000)
         page.click('#claim')
-        page.fill('#email', 'mate@example.com.au')
+        page.fill('#email', 'player@example.co.uk')
         page.fill('#password', 'hunter22')
         page.click('#form [type=submit]')
         page.wait_for_timeout(1500)
 
         body = seen.get('body') or {}
-        want = {'email': 'mate@example.com.au', 'password': 'hunter22', 'landing_id': 8,
-                'language': 'en', 'currency': 'AUD', 'country': 'AU', 'promocode': 'WHEEL200',
+        want = {'email': 'player@example.co.uk', 'password': 'hunter22', 'landing_id': 8,
+                'language': 'en', 'currency': 'GBP', 'country': 'GB', 'promocode': 'WHEEL200',
                 'receivePromos': True, 'clientIp': '203.0.113.9',
                 'g-recaptcha-response': 'tok-123', 'utm_source': 'test'}
         for k, v in want.items():
